@@ -10,6 +10,9 @@ export const SITE = {
   // Paste a Formspree / Tally / Getform endpoint here to switch on the
   // "Share a memory" form, e.g. 'https://formspree.io/f/abcdwxyz'.
   submitEndpoint: '',
+  // Cloudflare Web Analytics token (from the snippet's "token" value).
+  // Leave empty to turn analytics off.
+  analyticsToken: '623174a19ad54857a15a10bb9ac9d6e5',
 };
 
 export const DECADES = ['1960s', '1970s', '1980s', '1990s', '2000s'] as const;

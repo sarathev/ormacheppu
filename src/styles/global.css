@@ -11,7 +11,7 @@
   --inland: #8FB3D9;
   --radius: 10px;
   --shadow: 0 2px 0 rgba(43, 33, 24, .08), 0 8px 24px rgba(43, 33, 24, .10);
-  --font-display: 'Playfair Display', Georgia, serif;
+  --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Lora', Georgia, serif;
   --font-ml: 'Manjari', 'Gayathri', 'Noto Sans Malayalam', sans-serif;
   --max: 1120px;
@@ -140,7 +140,7 @@ html[data-lang="ml"] .t-en { display: none; }
 /* ---------- Hero ---------- */
 .hero { padding: 4.5rem 0 3.5rem; position: relative; overflow: hidden; }
 .hero .wrap { display: grid; gap: 2.5rem; grid-template-columns: 1.2fr 1fr; align-items: center; }
-.hero h1 { font-size: clamp(2.4rem, 6vw, 4.4rem); font-weight: 900; }
+.hero h1 { font-size: clamp(2.4rem, 6vw, 4.4rem); font-weight: 800; }
 .hero h1 .ml { display: block; font-family: var(--font-ml); color: var(--laterite); font-size: .62em; margin-bottom: .2em; }
 .hero p.lead { font-size: 1.2rem; color: var(--ink-soft); max-width: 34rem; }
 .hero-actions { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.5rem; }
@@ -230,3 +230,6 @@ html[data-lang="ml"] .t-en { display: none; }
   .nav a, .lang-toggle { white-space: nowrap; flex: none; }
   .hero { padding-top: 2.5rem; }
 }
+
+/* Fraunces: turn on its soft, vintage letter shapes for headings */
+h1, h2, h3, .quiz-q, .brand-en, .dial a, .dyk strong { font-variation-settings: 'SOFT' 100, 'WONK' 1; }
