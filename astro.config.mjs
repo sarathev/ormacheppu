@@ -2,6 +2,6 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  // Change this to your real domain once you have one.
-  site: 'https://ormacheppu.pages.dev',
+  // The live address. Change this if you move to your own domain.
+  site: 'https://nostalgicmallu.ev-labs.workers.dev',
 });
