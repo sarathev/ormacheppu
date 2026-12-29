@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+import { getCategory } from '../site';
+
+interface Props { category: string; image?: string; alt: string; label?: string }
+const { category, image, alt, label } = Astro.props;
+const cat = getCategory(category);
+---
+<div class="photo" style={`--c:${cat.color}`}>
+  {image ? (
+    <img src={image} alt={alt} loading="lazy" />
+  ) : (
+    <>
+      <Icon name={category} size={72} />
+      {label && <span class="big-ml" lang="ml" aria-hidden="true">{label}</span>}
+    </>
+  )}
+</div>

@@ -1,0 +1,136 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+
+// Add, remove or edit questions here. `answer` is the index of the right option.
+const questions = [
+  {
+    q: 'Which Kerala government company made the TV sets many of us first watched Doordarshan on?',
+    options: ['Keltron', 'Onida', 'Dyanora', 'Solidaire'],
+    answer: 0,
+    explain: 'Keltron, set up by the Kerala government in 1973, built TVs, radios and more.',
+    link: '/devices/keltron-tv/',
+  },
+  {
+    q: 'Mayavi, Luttappi and Kuttoosan & Dakini come from which children’s magazine?',
+    options: ['Poompatta', 'Balarama', 'Balamangalam', 'Tinkle'],
+    answer: 1,
+    explain: 'Balarama — and yes, everyone read Mayavi first.',
+    link: '/magazines/balarama/',
+  },
+  {
+    q: 'Which Malayalam film is remembered as India’s first 3D movie?',
+    options: ['Padayottam', 'Manichitrathazhu', 'My Dear Kuttichathan', 'Chemmeen'],
+    answer: 2,
+    explain: 'My Dear Kuttichathan (1984) — cardboard 3D glasses and all.',
+    link: '/cinema/my-dear-kuttichathan/',
+  },
+  {
+    q: 'Dasan and Vijayan are the unemployed friends in which film?',
+    options: ['Nadodikkattu', 'Sandesam', 'Kilukkam', 'Vandanam'],
+    answer: 0,
+    explain: 'Nadodikkattu (1987), Mohanlal and Sreenivasan at their best.',
+    link: '/cinema/nadodikkattu/',
+  },
+  {
+    q: 'In Kuttiyum Kolum, what is the “kutti”?',
+    options: ['The long stick', 'The small stick that gets flicked', 'The pit in the ground', 'The team captain'],
+    answer: 1,
+    explain: 'The kutti is the short piece; the kol is the long stick you hit it with.',
+    link: '/games/kuttiyum-kolum/',
+  },
+  {
+    q: 'Which drum is often called the “asura vadyam”?',
+    options: ['Edakka', 'Mizhavu', 'Maddalam', 'Chenda'],
+    answer: 3,
+    explain: 'The chenda — loud enough to be heard across the temple grounds.',
+    link: '/instruments/chenda/',
+  },
+  {
+    q: 'What did we use a pencil for when a cassette got stuck?',
+    options: ['Cleaning the head', 'Rewinding the tape by hand', 'Writing the song list', 'Pressing the play button'],
+    answer: 1,
+    explain: 'Stick a pencil in the spool and turn. It saved battery too.',
+    link: '/devices/two-in-one/',
+  },
+];
+---
+<Base title="Nostalgia quiz" description="How well do you remember old Kerala?">
+  <section class="section">
+    <div class="wrap">
+      <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)"><T en="How 90s Malayali are you?" ml="നിങ്ങൾ എത്രത്തോളം പഴയ മലയാളിയാണ്?" /></h1>
+      <p style="color:var(--ink-soft)"><T en={`${questions.length} questions. No Googling!`} ml={`${questions.length} ചോദ്യങ്ങൾ. ഗൂഗിൾ ചെയ്യരുത്!`} /></p>
+      <div class="quiz-card" id="quiz" data-questions={JSON.stringify(questions)}>
+        <noscript>Please turn on JavaScript to play the quiz.</noscript>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  type Q = { q: string; options: string[]; answer: number; explain: string; link: string };
+  const root = document.getElementById('quiz')!;
+  const questions: Q[] = JSON.parse(root.dataset.questions!);
+  let i = 0;
+  let score = 0;
+
+  const el = (tag: string, props: Record<string, string> = {}, text = '') => {
+    const n = document.createElement(tag);
+    Object.entries(props).forEach(([k, v]) => n.setAttribute(k, v));
+    if (text) n.textContent = text;
+    return n;
+  };
+
+  function showQuestion() {
+    const q = questions[i];
+    root.replaceChildren(
+      el('div', { class: 'quiz-progress' }, `Question ${i + 1} of ${questions.length} · Score ${score}`),
+      el('div', { class: 'quiz-q' }, q.q),
+    );
+    const opts = el('div', { class: 'quiz-options' });
+    q.options.forEach((text, idx) => {
+      const b = el('button', { type: 'button' }, text) as HTMLButtonElement;
+      b.addEventListener('click', () => choose(idx, opts));
+      opts.append(b);
+    });
+    root.append(opts);
+  }
+
+  function choose(idx: number, opts: HTMLElement) {
+    const q = questions[i];
+    const buttons = [...opts.querySelectorAll('button')];
+    buttons.forEach((b) => (b.disabled = true));
+    buttons[q.answer].classList.add('right');
+    if (idx === q.answer) score++;
+    else buttons[idx].classList.add('wrong');
+
+    const explain = el('p', { class: 'quiz-explain' }, (idx === q.answer ? 'Correct! ' : 'Not quite. ') + q.explain + ' ');
+    explain.append(el('a', { href: q.link }, 'Read the memory →'));
+    const next = el('button', { class: 'btn', type: 'button', style: 'margin-top:1rem' }, i + 1 < questions.length ? 'Next question' : 'See my score');
+    next.addEventListener('click', () => { i++; i < questions.length ? showQuestion() : showResult(); });
+    root.append(explain, next);
+  }
+
+  function showResult() {
+    const ratio = score / questions.length;
+    const verdict =
+      ratio === 1 ? 'Pure Ormacheppu material! You probably still have a Balarama collection.'
+      : ratio >= .6 ? 'A true Malayali of the antenna era.'
+      : ratio >= .3 ? 'You remember the songs, if not the names.'
+      : 'Time to open the memory box and look around!';
+    const share = `I scored ${score}/${questions.length} on the Ormacheppu Kerala nostalgia quiz! ${location.href}`;
+    const again = el('button', { class: 'btn ghost', type: 'button' }, 'Play again');
+    again.addEventListener('click', () => { i = 0; score = 0; showQuestion(); });
+    const wa = el('a', { class: 'btn', href: `https://wa.me/?text=${encodeURIComponent(share)}`, target: '_blank', rel: 'noopener' }, 'Share on WhatsApp');
+    const actions = el('div', { class: 'hero-actions' });
+    actions.append(wa, again);
+    root.replaceChildren(
+      el('div', { class: 'quiz-progress' }, 'Your score'),
+      el('div', { class: 'quiz-q' }, `${score} / ${questions.length}`),
+      el('p', {}, verdict),
+      actions,
+    );
+  }
+
+  showQuestion();
+</script>

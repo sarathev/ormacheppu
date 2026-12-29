@@ -1,0 +1,111 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import Icon from '../components/Icon.astro';
+import EntryCard from '../components/EntryCard.astro';
+import Photo from '../components/Photo.astro';
+import { CATEGORIES, DECADES, SITE, firstLetter } from '../site';
+
+const entries = await getCollection('entries');
+const countBy = (slug: string) => entries.filter((e) => e.data.category === slug).length;
+
+// One entry from each category for the "fresh from the box" row.
+const featured = CATEGORIES.map((c) => entries.find((e) => e.data.category === c.slug)).filter(
+  (e): e is NonNullable<typeof e> => Boolean(e),
+);
+const heroPicks = featured.slice(0, 3);
+---
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow"><T en="Pandoru kaalathu · Once upon a time" ml="പണ്ടൊരു കാലത്ത്" /></div>
+        <h1>
+          <span class="ml" lang="ml">{SITE.name_ml}</span>
+          The Kerala we grew up in.
+        </h1>
+        <p class="lead">
+          <T
+            en="Malayalam films from bench-seat theatres, Akashvani mornings, kuttiyum kolum in the paddy field, the Keltron TV the whole street gathered around, and the wait for the next Balarama."
+            ml="ബെഞ്ച് തിയേറ്ററിലെ സിനിമകൾ, ആകാശവാണിയുടെ പ്രഭാതങ്ങൾ, പാടത്തെ കുട്ടിയും കോലും, നാട്ടുകാർ മുഴുവൻ ഒത്തുകൂടിയ കെൽട്രോൺ ടിവി, അടുത്ത ബാലരമയ്ക്കായുള്ള കാത്തിരിപ്പ്."
+          />
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="/timeline/"><T en="Open the memory box" ml="ഓർമ്മച്ചെപ്പ് തുറക്കാം" /></a>
+          <a class="btn ghost" href="/quiz/"><T en="Take the nostalgia quiz" ml="ക്വിസ് കളിക്കാം" /></a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        {heroPicks.map((e) => (
+          <div class="polaroid">
+            <Photo category={e.data.category} image={e.data.image} alt="" label={firstLetter(e.data.title_ml)} />
+            <span class="ml" lang="ml" style="margin-top:.5rem">{e.data.title_ml}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:1rem">
+    <div class="wrap">
+      <div class="section-head">
+        <h2><T en="Pick a ticket" ml="ഒരു ടിക്കറ്റ് എടുക്കാം" /></h2>
+        <span class="eyebrow"><T en={`${entries.length} memories so far`} ml={`ഇതുവരെ ${entries.length} ഓർമ്മകൾ`} /></span>
+      </div>
+      <div class="tickets">
+        {CATEGORIES.map((c, i) => (
+          <a class="ticket" href={`/${c.slug}/`} style={`--c:${c.color}`}>
+            <div class="ticket-stub"><Icon name={c.slug} size={46} /></div>
+            <div class="ticket-body">
+              <span class="ticket-no">No. {String(i + 1).padStart(3, "0")} · <T en={`${countBy(c.slug)} memories`} ml={`${countBy(c.slug)} ഓർമ്മകൾ`} /></span>
+              <h3>{c.en}</h3>
+              <div class="ml" lang="ml">{c.ml}</div>
+              <p>{c.blurb}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2><T en="Fresh from the box" ml="ചെപ്പിൽ നിന്ന്" /></h2>
+        <a href="/timeline/"><T en="See everything by decade →" ml="ദശകങ്ങളിലൂടെ →" /></a>
+      </div>
+      <div class="cards">
+        {featured.map((e) => <EntryCard entry={e} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="inland">
+        <div class="stamp" aria-hidden="true">INLAND<br />LETTER<br />ഓർമ്മ</div>
+        <div style="max-width:40rem;position:relative">
+          <div class="eyebrow" style="color:var(--ink)"><T en="Ente Ormakal" ml="എന്റെ ഓർമ്മകൾ" /></div>
+          <h2><T en="Write us a letter from the past" ml="പഴയ കാലത്തുനിന്ന് ഒരു കത്ത്" /></h2>
+          <p>
+            <T
+              en="Remember a game only your village played? A cinema hall that no longer exists? Send us your memory and we'll add the best ones to the box, with your name."
+              ml="നിങ്ങളുടെ നാട്ടിൽ മാത്രം കളിച്ചിരുന്ന ഒരു കളി? ഇന്നില്ലാത്ത ഒരു സിനിമാ കൊട്ടക? നിങ്ങളുടെ ഓർമ്മ ഞങ്ങൾക്ക് അയയ്ക്കൂ."
+            />
+          </p>
+          <a class="btn" href="/share/"><T en="Share a memory" ml="ഓർമ്മ പങ്കിടാം" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2><T en="Travel by decade" ml="ദശകങ്ങളിലൂടെ" /></h2></div>
+      <div class="dial" style="position:static;border-radius:var(--radius)">
+        {DECADES.map((d) => <a href={`/timeline/#d${d}`}>{d}</a>)}
+      </div>
+    </div>
+  </section>
+</Base>

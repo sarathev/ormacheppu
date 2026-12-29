@@ -1,0 +1,74 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EntryCard from '../../components/EntryCard.astro';
+import Photo from '../../components/Photo.astro';
+import T from '../../components/T.astro';
+import { getCategory, entrySlug, firstLetter } from '../../site';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('entries');
+  return entries.map((entry) => ({
+    params: { category: entry.data.category, slug: entrySlug(entry.id) },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const cat = getCategory(d.category);
+const { Content } = await render(entry);
+const related = (await getCollection('entries', (e) => e.id !== entry.id))
+  .sort((a, b) => Number(b.data.category === d.category) - Number(a.data.category === d.category))
+  .slice(0, 3);
+const shareText = `${d.title} (${d.title_ml}) — ${d.summary} ${new URL(Astro.url.pathname, Astro.site)}`;
+---
+<Base title={d.title} description={d.summary}>
+  <section class="section">
+    <div class="wrap">
+      <div class="crumbs">
+        <a href="/"><T en="Home" ml="പൂമുഖം" /></a> / <a href={`/${cat.slug}/`}>{cat.en}</a> / {d.title}
+      </div>
+      <article class="entry">
+        <div>
+          <h1>{d.title}</h1>
+          <div class="ml-title" lang="ml">{d.title_ml}</div>
+          <div class="meta" style="margin:.8rem 0 1.8rem">
+            <span class="chip">{d.decade}</span>
+            {d.year && <span class="chip">{d.year}</span>}
+            <span class="chip" style={`background:${cat.color};color:#fff`}>{cat.en}</span>
+            {d.tags.map((t) => <span class="chip">#{t}</span>)}
+          </div>
+          <div class="prose"><Content /></div>
+          {d.didYouKnow && (
+            <div class="dyk">
+              <strong><T en="Did you know?" ml="അറിയാമോ?" /></strong>
+              {d.didYouKnow}
+            </div>
+          )}
+          <p style="margin-top:2rem">
+            <a class="btn" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener">
+              <T en="Share on WhatsApp" ml="വാട്സ്ആപ്പിൽ പങ്കിടാം" />
+            </a>
+          </p>
+        </div>
+        <aside class="entry-side">
+          <div class="polaroid">
+            <Photo category={d.category} image={d.image} alt={d.title} label={firstLetter(d.title_ml)} />
+            <span class="ml" lang="ml" style="margin-top:.6rem">{d.title_ml}</span>
+            <small style="color:var(--ink-soft)">
+              {d.image_credit ?? (d.image ? '' : 'Photo coming soon — send us yours!')}
+            </small>
+          </div>
+        </aside>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head"><h2><T en="More from the box" ml="ചെപ്പിൽ ഇനിയും" /></h2></div>
+      <div class="cards">{related.map((e) => <EntryCard entry={e} />)}</div>
+    </div>
+  </section>
+</Base>

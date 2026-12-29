@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+---
+<Base title="About" description={`About ${SITE.name}`}>
+  <section class="section">
+    <div class="wrap prose" style="max-width:720px">
+      <h1 style="font-size:clamp(2.2rem,5vw,3.2rem)">About {SITE.name}</h1>
+      <p><span lang="ml">{SITE.name_ml}</span> means “memory box”. This is a home for the small things that made growing up in Kerala what it was: films, games, gadgets, magazines, music and everyday habits.</p>
+      <h2>Photos and credits</h2>
+      <p>We use our own photos, family photos shared with permission, and freely licensed images (for example from Wikimedia Commons), with credit under each one. Film clips and songs are linked or embedded from their official channels, not uploaded here.</p>
+      <h2>Takedown requests</h2>
+      <p>If you own something shown here and want it credited differently or removed, write to us and we'll fix it quickly.</p>
+      <h2>Corrections</h2>
+      <p>Memories are fuzzy. If we got a year, a name or a detail wrong, please tell us. Corrections are always welcome.</p>
+    </div>
+  </section>
+</Base>

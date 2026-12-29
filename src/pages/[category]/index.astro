@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EntryCard from '../../components/EntryCard.astro';
+import Icon from '../../components/Icon.astro';
+import T from '../../components/T.astro';
+import { CATEGORIES, DECADES } from '../../site';
+
+export async function getStaticPaths() {
+  return CATEGORIES.map((c) => ({ params: { category: c.slug }, props: { cat: c } }));
+}
+
+const { cat } = Astro.props;
+const entries = (await getCollection('entries', (e) => e.data.category === cat.slug)).sort(
+  (a, b) =>
+    DECADES.indexOf(a.data.decade) - DECADES.indexOf(b.data.decade) ||
+    (a.data.year ?? 0) - (b.data.year ?? 0),
+);
+---
+<Base title={cat.en} description={cat.blurb}>
+  <section class="section">
+    <div class="wrap">
+      <div class="crumbs"><a href="/"><T en="Home" ml="പൂമുഖം" /></a> / {cat.en}</div>
+      <div style={`display:flex;gap:1.2rem;align-items:center;color:${cat.color};margin-bottom:1rem`}>
+        <Icon name={cat.slug} size={72} />
+        <div>
+          <h1 style="font-size:clamp(2.2rem,5vw,3.4rem);margin:0;color:var(--ink)">{cat.en}</h1>
+          <div lang="ml" style="font-size:1.5rem;font-weight:700">{cat.ml}</div>
+        </div>
+      </div>
+      <p style="max-width:40rem;color:var(--ink-soft);font-size:1.15rem">{cat.blurb}</p>
+      <div class="cards" style="margin-top:2rem">
+        {entries.map((e) => <EntryCard entry={e} showCategory={false} />)}
+      </div>
+      {entries.length === 0 && <p class="empty">Nothing here yet — add a Markdown file in src/content/entries/{cat.slug}/.</p>}
+    </div>
+  </section>
+</Base>

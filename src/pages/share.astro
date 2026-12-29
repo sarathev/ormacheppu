@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import { CATEGORIES, DECADES, SITE } from '../site';
+const enabled = Boolean(SITE.submitEndpoint);
+---
+<Base title="Share a memory" description="Send us your Kerala memory.">
+  <section class="section">
+    <div class="wrap" style="max-width:760px">
+      <div class="inland">
+        <div class="stamp" aria-hidden="true">INLAND<br />LETTER<br />ഓർമ്മ</div>
+        <div style="position:relative">
+          <div class="eyebrow" style="color:var(--ink)"><T en="Ente Ormakal" ml="എന്റെ ഓർമ്മകൾ" /></div>
+          <h1 style="font-size:clamp(2rem,4.5vw,2.8rem)"><T en="Share a memory" ml="ഒരു ഓർമ്മ പങ്കിടാം" /></h1>
+          <p><T en="We read every letter. The best ones go into the box with your name and place." ml="എല്ലാ കത്തുകളും ഞങ്ങൾ വായിക്കും. മികച്ചവ നിങ്ങളുടെ പേരോടെ പ്രസിദ്ധീകരിക്കും." /></p>
+        </div>
+      </div>
+
+      {!enabled && (
+        <p class="notice" style="margin-top:1.5rem">
+          The form is not connected yet. Site owner: paste a Formspree or Tally endpoint into
+          <code>submitEndpoint</code> in <code>src/site.ts</code> to switch it on.
+        </p>
+      )}
+
+      <form method="POST" action={SITE.submitEndpoint || undefined} style="margin-top:1.5rem">
+        <div class="field"><label for="name"><T en="Your name" ml="പേര്" /></label><input id="name" name="name" required /></div>
+        <div class="field"><label for="place"><T en="Your place (town or village)" ml="സ്ഥലം" /></label><input id="place" name="place" /></div>
+        <div class="field"><label for="email"><T en="Email (only so we can reply; never published)" ml="ഇമെയിൽ" /></label><input id="email" name="email" type="email" /></div>
+        <div class="field">
+          <label for="category"><T en="What is it about?" ml="എന്തിനെക്കുറിച്ച്?" /></label>
+          <select id="category" name="category">{CATEGORIES.map((c) => <option value={c.slug}>{c.en} / {c.ml}</option>)}</select>
+        </div>
+        <div class="field">
+          <label for="decade"><T en="Which decade?" ml="ഏത് ദശകം?" /></label>
+          <select id="decade" name="decade">{DECADES.map((d) => <option>{d}</option>)}</select>
+        </div>
+        <div class="field"><label for="memory"><T en="Your memory (Malayalam or English)" ml="നിങ്ങളുടെ ഓർമ്മ" /></label><textarea id="memory" name="memory" required></textarea></div>
+        <div class="field" style="grid-template-columns:auto 1fr;align-items:start;gap:.6rem">
+          <input id="ok" name="permission" type="checkbox" required style="margin-top:.45rem" />
+          <label for="ok" style="font-weight:400">I wrote this myself and I'm happy for Ormacheppu to publish it with my name and place.</label>
+        </div>
+        <button class="btn" type="submit" disabled={!enabled}><T en="Post the letter" ml="കത്ത് അയയ്ക്കാം" /></button>
+      </form>
+    </div>
+  </section>
+</Base>

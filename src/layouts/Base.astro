@@ -1,0 +1,100 @@
+---
+import '../styles/global.css';
+import T from '../components/T.astro';
+import { SITE, CATEGORIES } from '../site';
+
+interface Props { title?: string; description?: string }
+const { title, description = SITE.description } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`;
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const nav = [
+  { href: '/', en: 'Home', ml: 'പൂമുഖം' },
+  ...CATEGORIES.map((c) => ({ href: `/${c.slug}/`, en: c.en, ml: c.ml })),
+  { href: '/timeline/', en: 'Timeline', ml: 'കാലരേഖ' },
+  { href: '/quiz/', en: 'Quiz', ml: 'ക്വിസ്' },
+  { href: '/share/', en: 'Share a memory', ml: 'ഓർമ്മ പങ്കിടാം' },
+];
+---
+<!doctype html>
+<html lang="en" data-lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Gayathri:wght@400;700&family=Manjari:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap"
+    />
+    <script is:inline>
+      // Apply the saved language before the page paints.
+      try {
+        const l = localStorage.getItem('lang');
+        if (l === 'ml' || l === 'en') document.documentElement.dataset.lang = l;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <span class="brand-ml" lang="ml">{SITE.name_ml}</span>
+          <span class="brand-en">{SITE.name} · {SITE.tagline}</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>
+              <T en={n.en} ml={n.ml} />
+            </a>
+          ))}
+          <button class="lang-toggle" type="button" id="lang-toggle" aria-label="Switch language">
+            <span class="t-en" lang="ml">മലയാളം</span><span class="t-ml">English</span>
+          </button>
+        </nav>
+      </div>
+      <div class="kasavu"></div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="kasavu"></div>
+      <div class="wrap">
+        <div>
+          <div class="brand-ml" lang="ml">{SITE.name_ml}</div>
+          <p>{SITE.description}</p>
+        </div>
+        <div>
+          <strong><T en="Explore" ml="കാണാം" /></strong><br />
+          {CATEGORIES.map((c, i) => (
+            <><a href={`/${c.slug}/`}><T en={c.en} ml={c.ml} /></a>{i < CATEGORIES.length - 1 && ' · '}</>
+          ))}
+        </div>
+        <div>
+          <strong><T en="About" ml="ഞങ്ങളെക്കുറിച്ച്" /></strong><br />
+          <a href="/about/"><T en="About, credits & takedown requests" ml="വിവരങ്ങൾ, കടപ്പാട്" /></a><br />
+          <small>© {new Date().getFullYear()} {SITE.name}. Made with nostalgia in Kerala.</small>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('lang-toggle');
+      btn?.addEventListener('click', () => {
+        const html = document.documentElement;
+        const next = html.dataset.lang === 'ml' ? 'en' : 'ml';
+        html.dataset.lang = next;
+        try { localStorage.setItem('lang', next); } catch (e) {}
+      });
+    </script>
+  </body>
+</html>

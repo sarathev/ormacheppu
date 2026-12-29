@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import EntryCard from '../components/EntryCard.astro';
+import T from '../components/T.astro';
+import { DECADES } from '../site';
+
+const entries = await getCollection('entries');
+const byDecade = DECADES.map((decade) => ({
+  decade,
+  items: entries
+    .filter((e) => e.data.decade === decade)
+    .sort((a, b) => (a.data.year ?? 0) - (b.data.year ?? 0)),
+}));
+---
+<Base title="Timeline" description="Kerala nostalgia, decade by decade.">
+  <div class="wrap">
+    <nav class="dial" aria-label="Decades">
+      {DECADES.map((d) => <a href={`#d${d}`}>{d}</a>)}
+    </nav>
+    <section class="section" style="padding-top:2rem">
+      <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)"><T en="Tune in to a decade" ml="ഒരു ദശകത്തിലേക്ക് ട്യൂൺ ചെയ്യാം" /></h1>
+      <p style="color:var(--ink-soft);max-width:40rem">
+        <T en="Turn the dial and the memories from that decade come on air." ml="ഡയൽ തിരിക്കൂ, ആ കാലത്തെ ഓർമ്മകൾ കേൾക്കാം." />
+      </p>
+      {byDecade.map(({ decade, items }) => (
+        <div class="decade" id={`d${decade}`}>
+          <h2>{decade}</h2>
+          {items.length ? (
+            <div class="cards">{items.map((e) => <EntryCard entry={e} />)}</div>
+          ) : (
+            <p class="empty"><T en="No memories from this decade yet. Got one? Share it!" ml="ഈ ദശകത്തിലെ ഓർമ്മകൾ ഇനിയും വരാനുണ്ട്." /></p>
+          )}
+        </div>
+      ))}
+    </section>
+  </div>
+</Base>

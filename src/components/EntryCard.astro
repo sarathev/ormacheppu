@@ -1,0 +1,20 @@
+---
+import Photo from './Photo.astro';
+import { entryUrl, getCategory, firstLetter } from '../site';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { entry: CollectionEntry<'entries'>; showCategory?: boolean }
+const { entry, showCategory = true } = Astro.props;
+const d = entry.data;
+const cat = getCategory(d.category);
+---
+<a class="polaroid" href={entryUrl(entry)}>
+  <Photo category={d.category} image={d.image} alt={d.title} label={firstLetter(d.title_ml)} />
+  <h3>{d.title}</h3>
+  <span class="ml" lang="ml">{d.title_ml}</span>
+  <p>{d.summary}</p>
+  <div class="meta">
+    <span class="chip">{d.year ?? d.decade}</span>
+    {showCategory && <span class="chip" style={`background:${cat.color};color:#fff`}>{cat.en}</span>}
+  </div>
+</a>

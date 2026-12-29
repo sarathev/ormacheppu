@@ -1,0 +1,6 @@
+---
+// Bilingual text: shows English or Malayalam depending on the language toggle.
+interface Props { en: string; ml: string }
+const { en, ml } = Astro.props;
+---
+<span class="t-en">{en}</span><span class="t-ml" lang="ml">{ml}</span>
